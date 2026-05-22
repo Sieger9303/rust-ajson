@@ -90,7 +90,7 @@ fn parse_query(v: &[u8]) -> Result<(Query, usize)> {
 
     let bytes = v;
     let mut q = Query::empty();
-    let mut depth = 1;
+    let mut depth: usize = 1;
     let mut end = 0;
 
     let mut op_exist = false;
@@ -118,7 +118,7 @@ fn parse_query(v: &[u8]) -> Result<(Query, usize)> {
                 depth += 1;
             }
             b']' | b')' => {
-                depth -= 1;
+                depth = depth.saturating_sub(1);
                 if depth == 0 {
                     match bytes.get(i + 1) {
                         Some(b'#') => {
@@ -126,7 +126,7 @@ fn parse_query(v: &[u8]) -> Result<(Query, usize)> {
                             end = i;
                             i += 1;
                         }
-                        Some(_) => end = i - 1,
+                        Some(_) => end = i.saturating_sub(1),
                         None => end = i,
                     }
                     break;
